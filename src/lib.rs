@@ -224,7 +224,7 @@ pub struct ChatAccount {
 }
 
 /// Instant messaging service
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Default)]
 pub struct InstantMessagingService {
     /// Accounts
     pub accounts: HashMap<String, ChatAccount>,
@@ -253,18 +253,6 @@ pub struct IMStatistics {
     pub online_contacts: u64,
     /// Last message timestamp
     pub last_message_time: u64,
-}
-
-impl Default for InstantMessagingService {
-    fn default() -> Self {
-        Self {
-            accounts: HashMap::new(),
-            contacts: HashMap::new(),
-            conversations: HashMap::new(),
-            messages: HashMap::new(),
-            stats: IMStatistics::default(),
-        }
-    }
 }
 
 impl InstantMessagingService {
@@ -657,7 +645,7 @@ mod tests {
 
     #[test]
     fn test_contact_status() {
-        let statuses = vec![
+        let statuses = [
             ContactStatus::Online,
             ContactStatus::Away,
             ContactStatus::Busy,
@@ -670,7 +658,7 @@ mod tests {
 
     #[test]
     fn test_message_type() {
-        let types = vec![
+        let types = [
             MessageType::Text,
             MessageType::Image,
             MessageType::File,
@@ -685,7 +673,7 @@ mod tests {
 
     #[test]
     fn test_message_status() {
-        let statuses = vec![
+        let statuses = [
             MessageStatus::Sending,
             MessageStatus::Sent,
             MessageStatus::Delivered,
@@ -697,7 +685,7 @@ mod tests {
 
     #[test]
     fn test_conversation_type() {
-        let types = vec![
+        let types = [
             ConversationType::Direct,
             ConversationType::Group,
             ConversationType::Channel,
