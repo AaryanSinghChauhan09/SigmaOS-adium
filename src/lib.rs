@@ -272,7 +272,7 @@ impl InstantMessagingService {
     pub fn new() -> Self {
         Self::default()
     }
-    
+
     /// Initialize with default account
     pub fn initialize(&mut self) {
         // Add default account
@@ -289,11 +289,11 @@ impl InstantMessagingService {
             status: ContactStatus::Offline,
             status_message: String::new(),
         };
-        
+
         self.accounts.insert(account.id.clone(), account);
         self.stats.total_accounts += 1;
     }
-    
+
     /// Add account
     pub fn add_account(&mut self, account: ChatAccount) -> String {
         let id = account.id.clone();
@@ -301,7 +301,7 @@ impl InstantMessagingService {
         self.stats.total_accounts += 1;
         id
     }
-    
+
     /// Remove account
     pub fn remove_account(&mut self, account_id: &str) -> bool {
         if self.accounts.remove(account_id).is_some() {
@@ -310,17 +310,17 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Get account
     pub fn get_account(&self, account_id: &str) -> Option<&ChatAccount> {
         self.accounts.get(account_id)
     }
-    
+
     /// Get all accounts
     pub fn get_all_accounts(&self) -> Vec<&ChatAccount> {
         self.accounts.values().collect()
     }
-    
+
     /// Connect account
     pub fn connect_account(&mut self, account_id: &str) -> bool {
         if let Some(account) = self.accounts.get_mut(account_id) {
@@ -330,7 +330,7 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Disconnect account
     pub fn disconnect_account(&mut self, account_id: &str) -> bool {
         if let Some(account) = self.accounts.get_mut(account_id) {
@@ -340,7 +340,7 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Add contact
     pub fn add_contact(&mut self, contact: ChatContact) -> String {
         let id = contact.id.clone();
@@ -348,7 +348,7 @@ impl InstantMessagingService {
         self.stats.total_contacts += 1;
         id
     }
-    
+
     /// Remove contact
     pub fn remove_contact(&mut self, contact_id: &str) -> bool {
         if self.contacts.remove(contact_id).is_some() {
@@ -357,31 +357,37 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Get contact
     pub fn get_contact(&self, contact_id: &str) -> Option<&ChatContact> {
         self.contacts.get(contact_id)
     }
-    
+
     /// Get contact mutably
     pub fn get_contact_mut(&mut self, contact_id: &str) -> Option<&mut ChatContact> {
         self.contacts.get_mut(contact_id)
     }
-    
+
     /// Get all contacts
     pub fn get_all_contacts(&self) -> Vec<&ChatContact> {
         self.contacts.values().collect()
     }
-    
+
     /// Get online contacts
     pub fn get_online_contacts(&self) -> Vec<&ChatContact> {
-        self.contacts.values()
+        self.contacts
+            .values()
             .filter(|c| c.status == ContactStatus::Online)
             .collect()
     }
-    
+
     /// Update contact status
-    pub fn update_contact_status(&mut self, contact_id: &str, status: ContactStatus, status_message: String) -> bool {
+    pub fn update_contact_status(
+        &mut self,
+        contact_id: &str,
+        status: ContactStatus,
+        status_message: String,
+    ) -> bool {
         if let Some(contact) = self.contacts.get_mut(contact_id) {
             contact.status = status;
             contact.status_message = status_message;
@@ -393,7 +399,7 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Block contact
     pub fn block_contact(&mut self, contact_id: &str) -> bool {
         if let Some(contact) = self.contacts.get_mut(contact_id) {
@@ -402,7 +408,7 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Unblock contact
     pub fn unblock_contact(&mut self, contact_id: &str) -> bool {
         if let Some(contact) = self.contacts.get_mut(contact_id) {
@@ -411,11 +417,16 @@ impl InstantMessagingService {
         }
         false
     }
-    
+
     /// Create conversation
-    pub fn create_conversation(&mut self, conversation_type: ConversationType, participants: Vec<String>, name: String) -> String {
+    pub fn create_conversation(
+        &mut self,
+        conversation_type: ConversationType,
+        participants: Vec<String>,
+        name: String,
+    ) -> String {
         let id = format!("conv-{}", self.stats.total_conversations + 1);
-        
+
         let conversation = ChatConversation {
             id: id.clone(),
             conversation_type,
@@ -427,31 +438,37 @@ impl InstantMessagingService {
             messages: vec![],
             archived: false,
         };
-        
+
         self.conversations.insert(id.clone(), conversation);
         self.stats.total_conversations += 1;
         id
     }
-    
+
     /// Get conversation
     pub fn get_conversation(&self, conversation_id: &str) -> Option<&ChatConversation> {
         self.conversations.get(conversation_id)
     }
-    
+
     /// Get conversation mutably
     pub fn get_conversation_mut(&mut self, conversation_id: &str) -> Option<&mut ChatConversation> {
         self.conversations.get_mut(conversation_id)
     }
-    
+
     /// Get all conversations
     pub fn get_all_conversations(&self) -> Vec<&ChatConversation> {
         self.conversations.values().collect()
     }
-    
+
     /// Send message
-    pub fn send_message(&mut self, sender_id: &str, recipient_id: &str, content: String, message_type: MessageType) -> String {
+    pub fn send_message(
+        &mut self,
+        sender_id: &str,
+        recipient_id: &str,
+        content: String,
+        message_type: MessageType,
+    ) -> String {
         let message_id = format!("msg-{}", self.stats.total_messages + 1);
-        
+
         let message = ChatMessage {
             id: message_id.clone(),
             sender_id: sender_id.to_string(),
@@ -468,85 +485,92 @@ impl InstantMessagingService {
             read_at: None,
             delivered_at: None,
         };
-        
+
         // Store message
         self.messages.insert(message_id.clone(), message.clone());
         self.stats.total_messages += 1;
         self.stats.last_message_time = message.timestamp;
-        
+
         // Update conversation
         let timestamp = message.timestamp;
         if let Some(conversation) = self.conversations.values_mut().find(|c| {
-            c.participants.contains(&sender_id.to_string()) && c.participants.contains(&recipient_id.to_string())
+            c.participants.contains(&sender_id.to_string())
+                && c.participants.contains(&recipient_id.to_string())
         }) {
             conversation.messages.push(message);
             conversation.last_message = Some(content);
             conversation.last_message_time = timestamp;
         }
-        
+
         message_id
     }
-    
+
     /// Get message
     pub fn get_message(&self, message_id: &str) -> Option<&ChatMessage> {
         self.messages.get(message_id)
     }
-    
+
     /// Get all messages
     pub fn get_all_messages(&self) -> Vec<&ChatMessage> {
         self.messages.values().collect()
     }
-    
+
     /// Get messages by conversation
     pub fn get_messages_by_conversation(&self, conversation_id: &str) -> Vec<&ChatMessage> {
-        self.conversations.get(conversation_id)
+        self.conversations
+            .get(conversation_id)
             .map(|c| c.messages.iter().collect())
             .unwrap_or_default()
     }
-    
+
     /// Mark message as read
     pub fn mark_message_read(&mut self, message_id: &str) -> bool {
         if let Some(message) = self.messages.get_mut(message_id) {
             message.status = MessageStatus::Read;
-            message.read_at = Some(std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs());
+            message.read_at = Some(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_secs(),
+            );
             return true;
         }
         false
     }
-    
+
     /// Mark message as delivered
     pub fn mark_message_delivered(&mut self, message_id: &str) -> bool {
         if let Some(message) = self.messages.get_mut(message_id) {
             message.status = MessageStatus::Delivered;
-            message.delivered_at = Some(std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
-                .as_secs());
+            message.delivered_at = Some(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .unwrap()
+                    .as_secs(),
+            );
             return true;
         }
         false
     }
-    
+
     /// Search contacts
     pub fn search_contacts(&self, query: &str) -> Vec<&ChatContact> {
         let query_lower = query.to_lowercase();
-        self.contacts.values()
+        self.contacts
+            .values()
             .filter(|c| {
-                c.name.to_lowercase().contains(&query_lower) ||
-                c.alias.to_lowercase().contains(&query_lower) ||
-                c.id.to_lowercase().contains(&query_lower)
+                c.name.to_lowercase().contains(&query_lower)
+                    || c.alias.to_lowercase().contains(&query_lower)
+                    || c.id.to_lowercase().contains(&query_lower)
             })
             .collect()
     }
-    
+
     /// Get IM statistics
     pub fn get_statistics(&self) -> &IMStatistics {
         &self.stats
     }
-    
+
     /// Export IM data
     pub fn export_data(&self) -> IMExport {
         IMExport {
@@ -556,34 +580,39 @@ impl InstantMessagingService {
             messages: self.messages.values().cloned().collect(),
         }
     }
-    
+
     /// Import IM data
     pub fn import_data(&mut self, export: IMExport) {
         for account in export.accounts {
             self.accounts.insert(account.id.clone(), account);
         }
-        
+
         for contact in export.contacts {
             self.contacts.insert(contact.id.clone(), contact);
         }
-        
+
         for conversation in export.conversations {
-            self.conversations.insert(conversation.id.clone(), conversation);
+            self.conversations
+                .insert(conversation.id.clone(), conversation);
         }
-        
+
         for message in export.messages {
             self.messages.insert(message.id.clone(), message);
         }
-        
+
         // Recalculate statistics
         self.stats.total_accounts = self.accounts.len() as u64;
         self.stats.total_contacts = self.contacts.len() as u64;
         self.stats.total_conversations = self.conversations.len() as u64;
         self.stats.total_messages = self.messages.len() as u64;
-        self.stats.online_contacts = self.contacts.values()
+        self.stats.online_contacts = self
+            .contacts
+            .values()
             .filter(|c| c.status == ContactStatus::Online)
             .count() as u64;
-        self.stats.last_message_time = self.messages.values()
+        self.stats.last_message_time = self
+            .messages
+            .values()
             .map(|m| m.timestamp)
             .max()
             .unwrap_or(0);
@@ -606,7 +635,7 @@ pub struct IMExport {
 #[cfg(test)]
 mod tests {
     use super::*;
-    
+
     #[test]
     fn test_chat_protocol() {
         let protocols = vec![
@@ -625,7 +654,7 @@ mod tests {
         ];
         assert_eq!(protocols.len(), 12);
     }
-    
+
     #[test]
     fn test_contact_status() {
         let statuses = vec![
@@ -638,7 +667,7 @@ mod tests {
         ];
         assert_eq!(statuses.len(), 6);
     }
-    
+
     #[test]
     fn test_message_type() {
         let types = vec![
@@ -653,7 +682,7 @@ mod tests {
         ];
         assert_eq!(types.len(), 8);
     }
-    
+
     #[test]
     fn test_message_status() {
         let statuses = vec![
@@ -665,7 +694,7 @@ mod tests {
         ];
         assert_eq!(statuses.len(), 5);
     }
-    
+
     #[test]
     fn test_conversation_type() {
         let types = vec![
@@ -676,26 +705,26 @@ mod tests {
         ];
         assert_eq!(types.len(), 4);
     }
-    
+
     #[test]
     fn test_service_creation() {
         let service = InstantMessagingService::new();
         assert_eq!(service.get_statistics().total_accounts, 0);
     }
-    
+
     #[test]
     fn test_initialize() {
         let mut service = InstantMessagingService::new();
         service.initialize();
-        
+
         assert!(service.get_statistics().total_accounts > 0);
         assert!(service.get_account("default").is_some());
     }
-    
+
     #[test]
     fn test_add_account() {
         let mut service = InstantMessagingService::new();
-        
+
         let account = ChatAccount {
             id: "test".into(),
             account_name: "Test Account".into(),
@@ -709,28 +738,34 @@ mod tests {
             status: ContactStatus::Offline,
             status_message: String::new(),
         };
-        
+
         service.add_account(account);
         assert!(service.get_account("test").is_some());
         assert_eq!(service.get_statistics().total_accounts, 1);
     }
-    
+
     #[test]
     fn test_connect_disconnect_account() {
         let mut service = InstantMessagingService::new();
         service.initialize();
-        
+
         assert!(service.connect_account("default"));
-        assert_eq!(service.get_account("default").unwrap().status, ContactStatus::Online);
-        
+        assert_eq!(
+            service.get_account("default").unwrap().status,
+            ContactStatus::Online
+        );
+
         assert!(service.disconnect_account("default"));
-        assert_eq!(service.get_account("default").unwrap().status, ContactStatus::Offline);
+        assert_eq!(
+            service.get_account("default").unwrap().status,
+            ContactStatus::Offline
+        );
     }
-    
+
     #[test]
     fn test_add_contact() {
         let mut service = InstantMessagingService::new();
-        
+
         let contact = ChatContact {
             id: "contact1".into(),
             name: "John Doe".into(),
@@ -744,16 +779,16 @@ mod tests {
             notes: String::new(),
             blocked: false,
         };
-        
+
         service.add_contact(contact);
         assert!(service.get_contact("contact1").is_some());
         assert_eq!(service.get_statistics().total_contacts, 1);
     }
-    
+
     #[test]
     fn test_update_contact_status() {
         let mut service = InstantMessagingService::new();
-        
+
         let contact = ChatContact {
             id: "contact1".into(),
             name: "John Doe".into(),
@@ -767,20 +802,24 @@ mod tests {
             notes: String::new(),
             blocked: false,
         };
-        
+
         service.add_contact(contact);
-        
-        assert!(service.update_contact_status("contact1", ContactStatus::Busy, "In a meeting".into()));
-        
+
+        assert!(service.update_contact_status(
+            "contact1",
+            ContactStatus::Busy,
+            "In a meeting".into()
+        ));
+
         let contact = service.get_contact("contact1").unwrap();
         assert_eq!(contact.status, ContactStatus::Busy);
         assert_eq!(contact.status_message, "In a meeting");
     }
-    
+
     #[test]
     fn test_block_unblock_contact() {
         let mut service = InstantMessagingService::new();
-        
+
         let contact = ChatContact {
             id: "contact1".into(),
             name: "John Doe".into(),
@@ -794,98 +833,98 @@ mod tests {
             notes: String::new(),
             blocked: false,
         };
-        
+
         service.add_contact(contact);
-        
+
         assert!(service.block_contact("contact1"));
         assert!(service.get_contact("contact1").unwrap().blocked);
-        
+
         assert!(service.unblock_contact("contact1"));
         assert!(!service.get_contact("contact1").unwrap().blocked);
     }
-    
+
     #[test]
     fn test_create_conversation() {
         let mut service = InstantMessagingService::new();
-        
+
         let conversation_id = service.create_conversation(
             ConversationType::Direct,
             vec!["user1".into(), "user2".into()],
-            String::new()
+            String::new(),
         );
-        
+
         assert!(service.get_conversation(&conversation_id).is_some());
         assert_eq!(service.get_statistics().total_conversations, 1);
     }
-    
+
     #[test]
     fn test_send_message() {
         let mut service = InstantMessagingService::new();
-        
+
         // Create conversation first
         service.create_conversation(
             ConversationType::Direct,
             vec!["user1".into(), "user2".into()],
-            String::new()
+            String::new(),
         );
-        
+
         let message_id = service.send_message("user1", "user2", "Hello!".into(), MessageType::Text);
-        
+
         assert!(service.get_message(&message_id).is_some());
         assert_eq!(service.get_statistics().total_messages, 1);
-        
+
         let message = service.get_message(&message_id).unwrap();
         assert_eq!(message.content, "Hello!");
         assert_eq!(message.message_type, MessageType::Text);
     }
-    
+
     #[test]
     fn test_get_messages_by_conversation() {
         let mut service = InstantMessagingService::new();
-        
+
         let conversation_id = service.create_conversation(
             ConversationType::Direct,
             vec!["user1".into(), "user2".into()],
-            String::new()
+            String::new(),
         );
-        
+
         service.send_message("user1", "user2", "Hello!".into(), MessageType::Text);
         service.send_message("user2", "user1", "Hi!".into(), MessageType::Text);
-        
+
         let messages = service.get_messages_by_conversation(&conversation_id);
         assert_eq!(messages.len(), 2);
     }
-    
+
     #[test]
     fn test_mark_message_read() {
         let mut service = InstantMessagingService::new();
-        
+
         let message_id = service.send_message("user1", "user2", "Hello!".into(), MessageType::Text);
-        
+
         assert!(service.mark_message_read(&message_id));
-        
+
         let message = service.get_message(&message_id).unwrap();
         assert_eq!(message.status, MessageStatus::Read);
         assert!(message.read_at.is_some());
     }
-    
+
     #[test]
     fn test_mark_message_delivered() {
         let mut service = InstantMessagingService::new();
-        
+
         let message_id = service.send_message("user1", "user2", "Hello!".into(), MessageType::Text);
-        
+
         assert!(service.mark_message_delivered(&message_id));
-        
+
         let message = service.get_message(&message_id).unwrap();
         assert_eq!(message.status, MessageStatus::Delivered);
         assert!(message.delivered_at.is_some());
     }
-    
+
     #[test]
     fn test_search_contacts() {
         let mut service = InstantMessagingService::new();
-        
+
         service.add_contact(ChatContact {
             id: "contact1".into(),
             name: "John Doe".into(),
@@ -899,7 +938,7 @@ mod tests {
             notes: String::new(),
             blocked: false,
         });
-        
+
         service.add_contact(ChatContact {
             id: "contact2".into(),
             name: "Jane Smith".into(),
@@ -913,17 +952,17 @@ mod tests {
             notes: String::new(),
             blocked: false,
         });
-        
+
         let results = service.search_contacts("john");
         assert_eq!(results.len(), 1);
         assert_eq!(results[0].name, "John Doe");
     }
-    
+
     #[test]
     fn test_export_import() {
         let mut service = InstantMessagingService::new();
         service.initialize();
-        
+
         service.add_contact(ChatContact {
             id: "contact1".into(),
             name: "John Doe".into(),
@@ -937,13 +976,19 @@ mod tests {
             notes: String::new(),
             blocked: false,
         });
-        
+
         let export = service.export_data();
-        
+
         let mut service2 = InstantMessagingService::new();
         service2.import_data(export);
-        
-        assert_eq!(service2.get_statistics().total_accounts, service.get_statistics().total_accounts);
-        assert_eq!(service2.get_statistics().total_contacts, service.get_statistics().total_contacts);
+
+        assert_eq!(
+            service2.get_statistics().total_accounts,
+            service.get_statistics().total_accounts
+        );
+        assert_eq!(
+            service2.get_statistics().total_contacts,
+            service.get_statistics().total_contacts
+        );
     }
 }
