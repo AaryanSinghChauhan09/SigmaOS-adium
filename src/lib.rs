@@ -6,7 +6,7 @@
 use std::collections::HashMap;
 
 /// Chat protocol
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ChatProtocol {
     /// XMPP/Jabber
     XMPP,
@@ -37,7 +37,7 @@ pub enum ChatProtocol {
 }
 
 /// Contact status
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ContactStatus {
     /// Online
     Online,
@@ -54,7 +54,7 @@ pub enum ContactStatus {
 }
 
 /// Message type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum MessageType {
     /// Text message
     Text,
@@ -75,7 +75,7 @@ pub enum MessageType {
 }
 
 /// Message status
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum MessageStatus {
     /// Sending
     Sending,
@@ -90,7 +90,7 @@ pub enum MessageStatus {
 }
 
 /// Chat contact
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ChatContact {
     /// Contact ID
     pub id: String,
@@ -117,7 +117,7 @@ pub struct ChatContact {
 }
 
 /// Chat message
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ChatMessage {
     /// Message ID
     pub id: String,
@@ -144,7 +144,7 @@ pub struct ChatMessage {
 }
 
 /// Attachment
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct Attachment {
     /// Attachment ID
     pub id: String,
@@ -161,7 +161,7 @@ pub struct Attachment {
 }
 
 /// Chat conversation
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ChatConversation {
     /// Conversation ID
     pub id: String,
@@ -184,7 +184,7 @@ pub struct ChatConversation {
 }
 
 /// Conversation type
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
 pub enum ConversationType {
     /// Direct message
     Direct,
@@ -197,7 +197,7 @@ pub enum ConversationType {
 }
 
 /// Chat account
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct ChatAccount {
     /// Account ID
     pub id: String,
@@ -224,7 +224,7 @@ pub struct ChatAccount {
 }
 
 /// Instant messaging service
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct InstantMessagingService {
     /// Accounts
     pub accounts: HashMap<String, ChatAccount>,
@@ -239,7 +239,7 @@ pub struct InstantMessagingService {
 }
 
 /// IM statistics
-#[derive(Debug, Clone, Default)]
+#[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]
 pub struct IMStatistics {
     /// Total accounts
     pub total_accounts: u64,
@@ -605,10 +605,27 @@ impl InstantMessagingService {
             .max()
             .unwrap_or(0);
     }
+
+    /// Persist IM state as JSON.
+    pub fn save_to(&self, path: &std::path::Path) -> anyhow::Result<()> {
+        let json = serde_json::to_string_pretty(&self.export_data())?;
+        std::fs::write(path, json)?;
+        Ok(())
+    }
+
+    /// Load IM state from JSON written by `save_to`.
+    pub fn load_from(&mut self, path: &std::path::Path) -> anyhow::Result<bool> {
+        if !path.exists() {
+            return Ok(false);
+        }
+        let export: IMExport = serde_json::from_str(&std::fs::read_to_string(path)?)?;
+        self.import_data(export);
+        Ok(true)
+    }
 }
 
 /// IM export data
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 pub struct IMExport {
     /// Accounts
     pub accounts: Vec<ChatAccount>,
