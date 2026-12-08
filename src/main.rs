@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! sigmaos-adium — instant-messaging service CLI.
 //!
 //! Usage:

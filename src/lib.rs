@@ -1,3 +1,4 @@
+#![forbid(unsafe_code)]
 //! SigmaOS-adium — comprehensive instant messaging component.
 //!
 //! Provides instant messaging functionality including chat protocols,
