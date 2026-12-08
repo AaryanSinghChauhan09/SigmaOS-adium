@@ -381,7 +381,7 @@ impl InstantMessagingService {
             contact.status_message = status_message;
             contact.last_seen = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs();
             return true;
         }
@@ -466,7 +466,7 @@ impl InstantMessagingService {
             status: MessageStatus::Sent,
             timestamp: std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
-                .unwrap()
+                .unwrap_or_default()
                 .as_secs(),
             reply_to: None,
             attachments: vec![],
@@ -518,7 +518,7 @@ impl InstantMessagingService {
             message.read_at = Some(
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
+                    .unwrap_or_default()
                     .as_secs(),
             );
             return true;
@@ -533,7 +533,7 @@ impl InstantMessagingService {
             message.delivered_at = Some(
                 std::time::SystemTime::now()
                     .duration_since(std::time::UNIX_EPOCH)
-                    .unwrap()
+                    .unwrap_or_default()
                     .as_secs(),
             );
             return true;
