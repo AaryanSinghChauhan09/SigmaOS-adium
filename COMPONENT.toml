@@ -3,7 +3,7 @@ name = "SigmaOS-adium"
 tier = 2
 stability = "beta"
 language = "rust"
-description = "This repository is currently a minimal no_std component identity scaffold. Its library exposes a Component named SigmaOS-adium."
+description = "Provides instant messaging functionality including chat protocols, contact management, message history, and multi-protocol support."
 upstream = []
 
 [contract]
