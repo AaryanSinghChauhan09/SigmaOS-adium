@@ -1,6 +1,6 @@
 ---
 name: sigmaos-adium-maintenance
-description: Maintain SigmaOS-adium (system): Provides instant messaging functionality including chat protocols, contact management, message history, and multi-protocol support.
+description: "Maintain SigmaOS-adium (system): Provides instant messaging functionality including chat protocols, contact management, message history, and multi-protocol support."
 ---
 
 # SigmaOS-adium Maintenance & Parity Skill
