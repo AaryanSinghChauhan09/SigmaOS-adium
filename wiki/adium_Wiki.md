@@ -4,7 +4,7 @@ Provides instant messaging functionality including chat protocols, contact manag
 
 ## Component contract
 
-- **Provides:** component
+- **Provides:** `sigmaos-adium`
 - **Depends on:** SigmaOS-system
 - **Maturity:** Implemented
 - **Language:** rust
