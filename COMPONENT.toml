@@ -4,6 +4,7 @@ tier = 2
 stability = "beta"
 language = "rust"
 description = "Provides instant messaging functionality including chat protocols, contact management, message history, and multi-protocol support."
+license = "GPL-3.0-or-later"
 upstream = []
 
 [contract]
