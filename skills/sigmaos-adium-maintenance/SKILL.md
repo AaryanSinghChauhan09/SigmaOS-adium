@@ -20,7 +20,7 @@ Use this skill whenever modifying `SigmaOS-adium` code, tests, manifests, or doc
 | **Language** | rust |
 | **License** | GPL-3.0-or-later |
 | **Tier** | Tier 2 |
-| **Provides** | "component" |
+| **Provides** | "sigmaos-adium" |
 | **Depends on** | "SigmaOS-system" |
 
 ## 2. Current Status
